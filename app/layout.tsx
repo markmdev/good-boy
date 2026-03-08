@@ -18,9 +18,9 @@ const quicksand = Quicksand({
 });
 
 export const metadata: Metadata = {
-  title: "Dog Training Coach",
+  title: "Good Boy",
   description:
-    "A live dog-training copilot for sit-stay practice, review, and next-session coaching.",
+    "Good Boy is a live dog-training copilot for sit-stay practice, review, and next-session coaching.",
 };
 
 export default function RootLayout({
