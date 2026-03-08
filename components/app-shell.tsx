@@ -452,7 +452,7 @@ export function AppShell() {
 
   return (
     <>
-      <main className="min-h-screen px-5 py-5 lg:px-8 lg:py-8">
+      <main className="min-h-screen px-5 pb-28 pt-5 lg:px-8 lg:pb-8 lg:pt-8">
         <div className="mx-auto grid max-w-[1460px] gap-6 lg:grid-cols-[96px_minmax(0,1fr)]">
           <aside className="hidden min-h-[calc(100vh-4rem)] rounded-[34px] border border-[#eee5d8] bg-white/78 px-4 py-7 lg:flex lg:flex-col lg:items-center lg:justify-between">
             <div className="flex flex-col items-center gap-8">
