@@ -275,58 +275,71 @@ export async function generateSessionReview({
   });
 
   const parsedReview = parseModelJson<SessionReviewModelOutput>(rawReviewText, "Gemini review");
-  const cards: SessionReviewCard[] = [];
-
-  for (const brief of parsedReview.cardBriefs) {
-    debugEntries.push({
-      id: createId("trace"),
-      source: "nanobanana",
-      direction: "input",
-      title: brief.title,
-      detail: brief.prompt,
-    });
-
-    const imageResponse = await ai.models.generateContent({
-      model: env.NANO_BANANA_MODEL,
-      contents: `Create a clean dog-training instruction card. ${brief.prompt}`,
-      config: {
-        imageConfig: {
-          aspectRatio: "4:3",
-          imageSize: "2K",
-        },
-      },
-    });
-    const imagePart = imageResponse.candidates?.[0]?.content?.parts?.find(
-      (part) => Boolean(part.inlineData?.data && part.inlineData.mimeType),
-    );
-
-    if (!imagePart?.inlineData?.data || !imagePart.inlineData.mimeType) {
+  const cardResults = await Promise.all(
+    parsedReview.cardBriefs.map(async (brief) => {
       debugEntries.push({
         id: createId("trace"),
         source: "nanobanana",
-        direction: "error",
+        direction: "input",
         title: brief.title,
-        detail: "No image bytes returned.",
+        detail: brief.prompt,
       });
-      continue;
-    }
 
-    cards.push({
-      id: createId("card"),
-      title: brief.title,
-      prompt: brief.prompt,
-      mimeType: imagePart.inlineData.mimeType,
-      dataUrl: toDataUrl(imagePart.inlineData.mimeType, imagePart.inlineData.data),
-    });
+      try {
+        const imageResponse = await ai.models.generateContent({
+          model: env.NANO_BANANA_MODEL,
+          contents: `Create a clean dog-training instruction card. ${brief.prompt}`,
+          config: {
+            imageConfig: {
+              aspectRatio: "4:3",
+              imageSize: "2K",
+            },
+          },
+        });
+        const imagePart = imageResponse.candidates?.[0]?.content?.parts?.find(
+          (part) => Boolean(part.inlineData?.data && part.inlineData.mimeType),
+        );
 
-    debugEntries.push({
-      id: createId("trace"),
-      source: "nanobanana",
-      direction: "output",
-      title: brief.title,
-      detail: `${imagePart.inlineData.mimeType} image generated`,
-    });
-  }
+        if (!imagePart?.inlineData?.data || !imagePart.inlineData.mimeType) {
+          debugEntries.push({
+            id: createId("trace"),
+            source: "nanobanana",
+            direction: "error",
+            title: brief.title,
+            detail: "No image bytes returned.",
+          });
+          return null;
+        }
+
+        debugEntries.push({
+          id: createId("trace"),
+          source: "nanobanana",
+          direction: "output",
+          title: brief.title,
+          detail: `${imagePart.inlineData.mimeType} image generated`,
+        });
+
+        return {
+          id: createId("card"),
+          title: brief.title,
+          prompt: brief.prompt,
+          mimeType: imagePart.inlineData.mimeType,
+          dataUrl: toDataUrl(imagePart.inlineData.mimeType, imagePart.inlineData.data),
+        } satisfies SessionReviewCard;
+      } catch (error) {
+        debugEntries.push({
+          id: createId("trace"),
+          source: "nanobanana",
+          direction: "error",
+          title: brief.title,
+          detail: error instanceof Error ? error.message : "Nano Banana request failed.",
+        });
+        return null;
+      }
+    }),
+  );
+
+  const cards = cardResults.filter((card): card is SessionReviewCard => card !== null);
 
   const now = new Date().toISOString();
 
