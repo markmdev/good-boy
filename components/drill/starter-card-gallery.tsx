@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getStarterCardTitle } from "@/features/drill-packs/starter-card-title";
 
 type StarterCardGalleryProps = {
   steps: string[];
@@ -17,11 +18,7 @@ export function StarterCardGallery({ steps }: StarterCardGalleryProps) {
               Starter card {index + 1}
             </div>
             <CardTitle className="font-display text-2xl font-black text-[#5d451f]">
-              {index === 0
-                ? "Set the rep"
-                : index === 1
-                  ? "Hold the criteria"
-                  : "Pay the win"}
+              {getStarterCardTitle(index)}
             </CardTitle>
           </CardHeader>
           <CardContent className="text-[15px] leading-8 text-[#7f6d54]">

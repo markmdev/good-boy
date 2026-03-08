@@ -14,6 +14,8 @@ import {
   UserRound,
 } from "lucide-react";
 
+import { getStarterCardTitle } from "@/features/drill-packs/starter-card-title";
+
 type Dog = {
   id: string;
   name: string;
@@ -72,24 +74,17 @@ function SurfaceCard({
   );
 }
 
-function RailButton({
+function RailDot({
   active,
   icon,
   label,
-  onClick,
 }: {
   active: boolean;
   icon: ReactNode;
   label: string;
-  onClick: () => void;
 }) {
   return (
-    <button
-      aria-label={label}
-      className="group flex flex-col items-center gap-2"
-      onClick={onClick}
-      type="button"
-    >
+    <div aria-label={label} className="group flex flex-col items-center gap-2">
       <span
         className={[
           "flex size-12 items-center justify-center rounded-full border transition-all",
@@ -103,30 +98,20 @@ function RailButton({
       <span className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#b4a58b]">
         {label}
       </span>
-    </button>
+    </div>
   );
 }
 
-function MobileTab({
-  active,
-  icon,
-  onClick,
-}: {
-  active: boolean;
-  icon: ReactNode;
-  onClick: () => void;
-}) {
+function MobileTab({ active, icon }: { active: boolean; icon: ReactNode }) {
   return (
-    <button
+    <div
       className={[
         "flex size-11 items-center justify-center rounded-full transition-all",
         active ? "bg-[#f0a100] text-white" : "text-[#b7ab99]",
       ].join(" ")}
-      onClick={onClick}
-      type="button"
     >
       {icon}
-    </button>
+    </div>
   );
 }
 
@@ -268,23 +253,9 @@ function ReviewNote({
   );
 }
 
-function StarterTitle(index: number) {
-  if (index === 0) {
-    return "Set the rep";
-  }
-
-  if (index === 1) {
-    return "Hold the criteria";
-  }
-
-  return "Pay the win";
-}
-
 export function AppShell() {
   const router = useRouter();
   const [state, setState] = useState<State>({ status: "loading" });
-  const [activeNav, setActiveNav] = useState("home");
-  const [activeFilter, setActiveFilter] = useState("today");
   const [showModal, setShowModal] = useState(false);
   const [modalTitle, setModalTitle] = useState("");
   const [modalVariant, setModalVariant] = useState<ModalVariant>("launch");
@@ -387,11 +358,7 @@ export function AppShell() {
   const canLaunchSession = Boolean(primaryDog && sitStayPack);
   const greetingName = primaryDog ? primaryDog.name : "friend";
   const avatarLetter = primaryDog ? primaryDog.name.slice(0, 1).toUpperCase() : "D";
-  const filters = [
-    { id: "today", label: "Today" },
-    { id: "library", label: "Drill Library" },
-    { id: "review", label: "Review Queue" },
-  ];
+  const filters = ["Today", "Drill Library", "Review Queue"];
   const starterSteps = sitStayPack?.introSteps ?? [];
   const successCriteria = sitStayPack?.successCriteria ?? [];
 
@@ -460,29 +427,25 @@ export function AppShell() {
                 D
               </div>
               <div className="flex flex-col gap-4">
-                <RailButton
-                  active={activeNav === "home"}
+                <RailDot
+                  active
                   icon={<Home className="size-5" strokeWidth={2.3} />}
                   label="Home"
-                  onClick={() => setActiveNav("home")}
                 />
-                <RailButton
-                  active={activeNav === "sessions"}
+                <RailDot
+                  active={false}
                   icon={<CirclePlay className="size-5" strokeWidth={2.3} />}
                   label="Live"
-                  onClick={() => setActiveNav("sessions")}
                 />
-                <RailButton
-                  active={activeNav === "coach"}
+                <RailDot
+                  active={false}
                   icon={<MessageCircleMore className="size-5" strokeWidth={2.3} />}
                   label="Coach"
-                  onClick={() => setActiveNav("coach")}
                 />
-                <RailButton
-                  active={activeNav === "dog"}
+                <RailDot
+                  active={false}
                   icon={<UserRound className="size-5" strokeWidth={2.3} />}
                   label="Dog"
-                  onClick={() => setActiveNav("dog")}
                 />
               </div>
             </div>
@@ -528,20 +491,18 @@ export function AppShell() {
               </div>
 
               <div className="mt-8 flex flex-wrap gap-3">
-                {filters.map((filter) => (
-                  <button
-                    key={filter.id}
+                {filters.map((filter, index) => (
+                  <span
+                    key={filter}
                     className={[
                       "rounded-full px-5 py-2.5 text-[13px] font-extrabold uppercase tracking-[0.08em] transition-all",
-                      activeFilter === filter.id
+                      index === 0
                         ? "bg-[#f0a100] text-white shadow-[0_14px_28px_-18px_rgba(240,161,0,0.86)]"
                         : "bg-white text-[#8d7a60]",
                     ].join(" ")}
-                    onClick={() => setActiveFilter(filter.id)}
-                    type="button"
                   >
-                    {filter.label}
-                  </button>
+                    {filter}
+                  </span>
                 ))}
               </div>
             </header>
@@ -674,7 +635,7 @@ export function AppShell() {
                             key={step}
                             body={step}
                             index={index}
-                            title={StarterTitle(index)}
+                            title={getStarterCardTitle(index)}
                           />
                         ))
                       ) : (
@@ -794,26 +755,13 @@ export function AppShell() {
       </main>
 
       <nav className="fixed inset-x-0 bottom-5 z-50 mx-auto flex w-[calc(100%-32px)] max-w-[360px] items-center justify-between rounded-full border border-[#eadfce] bg-white/92 px-4 py-3 shadow-[0_24px_44px_-28px_rgba(91,68,34,0.35)] lg:hidden">
+        <MobileTab active icon={<Home className="size-5" strokeWidth={2.4} />} />
+        <MobileTab active={false} icon={<CirclePlay className="size-5" strokeWidth={2.4} />} />
         <MobileTab
-          active={activeNav === "home"}
-          icon={<Home className="size-5" strokeWidth={2.4} />}
-          onClick={() => setActiveNav("home")}
-        />
-        <MobileTab
-          active={activeNav === "sessions"}
-          icon={<CirclePlay className="size-5" strokeWidth={2.4} />}
-          onClick={() => setActiveNav("sessions")}
-        />
-        <MobileTab
-          active={activeNav === "coach"}
+          active={false}
           icon={<MessageCircleMore className="size-5" strokeWidth={2.4} />}
-          onClick={() => setActiveNav("coach")}
         />
-        <MobileTab
-          active={activeNav === "dog"}
-          icon={<UserRound className="size-5" strokeWidth={2.4} />}
-          onClick={() => setActiveNav("dog")}
-        />
+        <MobileTab active={false} icon={<UserRound className="size-5" strokeWidth={2.4} />} />
       </nav>
 
       {showModal ? (
