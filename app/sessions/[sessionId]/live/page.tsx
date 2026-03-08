@@ -48,6 +48,7 @@ export default async function LiveSessionPage({ params }: LiveSessionPageProps) 
       <LiveSessionShell
         drillTitle={session.drillTitle}
         dogName={session.dogName}
+        initialSessionStatus={session.status}
         livekitUrl={env.LIVEKIT_URL}
         maxDurationSeconds={env.SESSION_MAX_DURATION_SECONDS}
         participantToken={participantToken}

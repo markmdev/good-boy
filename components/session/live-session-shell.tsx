@@ -37,12 +37,14 @@ import {
   Track,
 } from "livekit-client";
 
+import type { SessionStatus } from "@/features/sessions/session-schema";
 import type { SessionReview } from "@/features/sessions/session-review-schema";
 
 type LiveSessionShellProps = {
   sessionId: string;
   dogName: string;
   drillTitle: string;
+  initialSessionStatus: SessionStatus;
   roomName: string;
   livekitUrl: string;
   participantToken: string;
@@ -459,11 +461,17 @@ export function LiveSessionShell({
   sessionId,
   dogName,
   drillTitle,
+  initialSessionStatus,
   roomName,
   livekitUrl,
   participantToken,
   maxDurationSeconds,
 }: LiveSessionShellProps) {
+  const initialSessionEnded =
+    initialSessionStatus === "complete" ||
+    initialSessionStatus === "uploading" ||
+    initialSessionStatus === "reviewing" ||
+    initialSessionStatus === "failed";
   const livePreviewVideoRef = useRef<HTMLVideoElement | null>(null);
   const playbackVideoRef = useRef<HTMLVideoElement | null>(null);
   const roomRef = useRef<Room | null>(null);
@@ -480,7 +488,9 @@ export function LiveSessionShell({
   const reviewInFlightRef = useRef(false);
   const autoReviewRequestedRef = useRef(false);
 
-  const [connectionState, setConnectionState] = useState<ConnectionState>("connecting");
+  const [connectionState, setConnectionState] = useState<ConnectionState>(
+    initialSessionEnded ? "ended" : "connecting",
+  );
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [recordingState, setRecordingState] = useState<RecordingState>({
     status: "idle",
@@ -490,10 +500,13 @@ export function LiveSessionShell({
     recordingBytes: 0,
     mimeType: null,
   });
-  const [coachConnectionState, setCoachConnectionState] =
-    useState<CoachConnectionState>("idle");
+  const [coachConnectionState, setCoachConnectionState] = useState<CoachConnectionState>(
+    initialSessionEnded ? "ended" : "idle",
+  );
   const [coachStatusMessage, setCoachStatusMessage] = useState(
-    "Waiting for the live room before starting analysis.",
+    initialSessionEnded
+      ? "Loading the saved replay and review for this completed session."
+      : "Waiting for the live room before starting analysis.",
   );
   const [coachError, setCoachError] = useState<string | null>(null);
   const [latestObservation, setLatestObservation] = useState<CoachObservation | null>(null);
@@ -556,6 +569,27 @@ export function LiveSessionShell({
     };
 
     return payload.review;
+  }, [sessionId]);
+
+  const fetchSavedRecording = useCallback(async () => {
+    const response = await fetch(`/api/sessions/${sessionId}/recording`, {
+      method: "HEAD",
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const sizeHeader = response.headers.get("content-length");
+    const mimeType = normalizeMimeType(response.headers.get("content-type"));
+    const size = sizeHeader ? Number.parseInt(sizeHeader, 10) : 0;
+
+    return {
+      url: `/api/sessions/${sessionId}/recording`,
+      size: Number.isFinite(size) ? size : 0,
+      mimeType,
+    };
   }, [sessionId]);
 
   const runReview = useCallback(
@@ -1039,6 +1073,25 @@ export function LiveSessionShell({
 
     stopSessionRef.current = stopSession;
 
+    if (initialSessionEnded) {
+      appendDebugEntry(
+        "system",
+        "event",
+        "Completed session reopened",
+        "Skipping LiveKit startup and loading saved replay/review state.",
+      );
+
+      return () => {
+        cancelled = true;
+
+        if (recordingUrlRef.current?.startsWith("blob:")) {
+          URL.revokeObjectURL(recordingUrlRef.current);
+        }
+
+        recordingUrlRef.current = null;
+      };
+    }
+
     async function startSession() {
       try {
         appendDebugEntry("livekit", "input", "Connect room", roomName);
@@ -1213,7 +1266,66 @@ export function LiveSessionShell({
         recordingUrlRef.current = null;
       }
     };
-  }, [appendDebugEntry, livekitUrl, maxDurationSeconds, participantToken, roomName, sessionId]);
+  }, [
+    appendDebugEntry,
+    initialSessionEnded,
+    livekitUrl,
+    maxDurationSeconds,
+    participantToken,
+    roomName,
+    sessionId,
+  ]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadRecording() {
+      if (connectionState !== "ended") {
+        return;
+      }
+
+      if (recordingBlobRef.current || recordingState.recordingUrl) {
+        return;
+      }
+
+      try {
+        const existingRecording = await fetchSavedRecording();
+
+        if (!existingRecording || cancelled) {
+          return;
+        }
+
+        recordingUrlRef.current = existingRecording.url;
+        setRecordingState((current) => ({
+          ...current,
+          status: "ready",
+          recordingUrl: existingRecording.url,
+          recordingBytes: existingRecording.size,
+          mimeType: existingRecording.mimeType,
+          errorMessage: null,
+        }));
+        appendDebugEntry(
+          "review",
+          "output",
+          "Loaded saved replay",
+          `${existingRecording.mimeType} • ${formatBytes(existingRecording.size)}`,
+        );
+      } catch (error) {
+        appendDebugEntry(
+          "review",
+          "error",
+          "Replay lookup failed",
+          error instanceof Error ? error.message : "Could not load existing replay.",
+        );
+      }
+    }
+
+    void loadRecording();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [appendDebugEntry, connectionState, fetchSavedRecording, recordingState.recordingUrl]);
 
   useEffect(() => {
     let cancelled = false;
