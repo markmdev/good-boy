@@ -292,7 +292,7 @@ export async function generateSessionReview({
           config: {
             imageConfig: {
               aspectRatio: "4:3",
-              imageSize: "2K",
+              imageSize: "1K",
             },
           },
         });
