@@ -1587,19 +1587,19 @@ export function LiveSessionShell({
                   </div>
                 ) : null}
 
-                <div className="rounded-[24px] bg-[#fbf6eb] px-4 py-4">
-                  <p className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#8d7a60]">
+                <div className="rounded-[24px] bg-[#fbf6eb] px-5 py-5">
+                  <p className="text-[13px] font-extrabold uppercase tracking-[0.1em] text-[#8d7a60]">
                     Focus next
                   </p>
                   <div className="mt-3 space-y-3">
                     {activeReview.priorities.length > 0 ? (
                       activeReview.priorities.map((priority) => (
-                        <p className="text-sm leading-6 text-[#6b5b46]" key={priority}>
+                        <p className="text-[18px] leading-8 text-[#6b5b46]" key={priority}>
                           {priority}
                         </p>
                       ))
                     ) : (
-                      <p className="text-sm leading-6 text-[#6b5b46]">
+                      <p className="text-[18px] leading-8 text-[#6b5b46]">
                         Gemini did not return any priorities for this session.
                       </p>
                     )}
@@ -1960,19 +1960,19 @@ export function LiveSessionShell({
                 </div>
 
                 <div className="rounded-[24px] bg-[#fbf6eb] px-5 py-5">
-                  <div className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#8d7a60]">
+                  <div className="flex items-center gap-2 text-[13px] font-extrabold uppercase tracking-[0.1em] text-[#8d7a60]">
                     <Upload className="size-4 text-[#6b5b46]" strokeWidth={2.4} />
                     Next session plan
                   </div>
                   <div className="mt-4 space-y-3">
                     {activeReview.nextSessionPlan.length > 0 ? (
                       activeReview.nextSessionPlan.map((step) => (
-                        <p className="text-sm leading-6 text-[#6b5b46]" key={step}>
+                        <p className="text-[18px] leading-8 text-[#6b5b46]" key={step}>
                           {step}
                         </p>
                       ))
                     ) : (
-                      <p className="text-sm leading-6 text-[#6b5b46]">
+                      <p className="text-[18px] leading-8 text-[#6b5b46]">
                         No next-session steps were returned for this run.
                       </p>
                     )}
@@ -1983,18 +1983,18 @@ export function LiveSessionShell({
               <div className="space-y-5">
                 <div className="grid gap-4 lg:grid-cols-2">
                   <div className="rounded-[24px] bg-[#fbf6eb] px-5 py-5">
-                    <p className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#8d7a60]">
+                    <p className="text-[13px] font-extrabold uppercase tracking-[0.1em] text-[#8d7a60]">
                       What went well
                     </p>
                     <div className="mt-4 space-y-3">
                       {activeReview.strengths.length > 0 ? (
                         activeReview.strengths.map((strength) => (
-                          <p className="text-sm leading-6 text-[#6b5b46]" key={strength}>
+                          <p className="text-[18px] leading-8 text-[#6b5b46]" key={strength}>
                             {strength}
                           </p>
                         ))
                       ) : (
-                        <p className="text-sm leading-6 text-[#6b5b46]">
+                        <p className="text-[18px] leading-8 text-[#6b5b46]">
                           No strengths were returned for this run.
                         </p>
                       )}
@@ -2002,18 +2002,18 @@ export function LiveSessionShell({
                   </div>
 
                   <div className="rounded-[24px] bg-[#fbf6eb] px-5 py-5">
-                    <p className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#8d7a60]">
+                    <p className="text-[13px] font-extrabold uppercase tracking-[0.1em] text-[#8d7a60]">
                       Main priorities
                     </p>
                     <div className="mt-4 space-y-3">
                       {activeReview.priorities.length > 0 ? (
                         activeReview.priorities.map((priority) => (
-                          <p className="text-sm leading-6 text-[#6b5b46]" key={priority}>
+                          <p className="text-[18px] leading-8 text-[#6b5b46]" key={priority}>
                             {priority}
                           </p>
                         ))
                       ) : (
-                        <p className="text-sm leading-6 text-[#6b5b46]">
+                        <p className="text-[18px] leading-8 text-[#6b5b46]">
                           No priorities were returned for this run.
                         </p>
                       )}
@@ -2022,7 +2022,7 @@ export function LiveSessionShell({
                 </div>
 
                 <div className="rounded-[24px] bg-[#fbf6eb] px-5 py-5">
-                  <div className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#8d7a60]">
+                  <div className="flex items-center gap-2 text-[13px] font-extrabold uppercase tracking-[0.1em] text-[#8d7a60]">
                     <FileText className="size-4 text-[#6b5b46]" strokeWidth={2.4} />
                     Timestamped findings
                   </div>
@@ -2042,17 +2042,17 @@ export function LiveSessionShell({
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div>
-                              <p className="text-sm font-extrabold text-foreground">
+                              <p className="text-[22px] font-extrabold leading-tight text-foreground">
                                 {finding.title}
                               </p>
-                              <p className="mt-2 text-sm leading-6 text-[#6b5b46]">
+                              <p className="mt-3 text-[18px] leading-8 text-[#6b5b46]">
                                 {finding.summary}
                               </p>
-                              <p className="mt-2 text-sm font-medium leading-6 text-[#6b5b46]">
+                              <p className="mt-3 text-[17px] font-medium leading-8 text-[#6b5b46]">
                                 {finding.action}
                               </p>
                             </div>
-                            <span className="rounded-full bg-[#161616] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-white">
+                            <span className="rounded-full bg-[#161616] px-3.5 py-1.5 text-[13px] font-extrabold uppercase tracking-[0.08em] text-white">
                               {finding.timestampLabel}
                             </span>
                           </div>
