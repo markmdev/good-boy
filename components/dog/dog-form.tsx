@@ -56,19 +56,19 @@ export function DogForm() {
   }
 
   return (
-    <Card className="border-border/80 bg-card/90 shadow-[0_30px_70px_-40px_rgba(42,76,58,0.45)]">
+    <Card className="rounded-[32px] border-[#e8dfcf] bg-white/88 shadow-[0_22px_60px_-38px_rgba(91,68,34,0.28)]">
       <CardHeader className="space-y-3">
-        <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+        <p className="text-sm font-extrabold uppercase tracking-[0.2em] text-[#b19e84]">
           Dog profile
         </p>
-        <CardTitle className="font-display text-4xl text-foreground">
+        <CardTitle className="font-display text-4xl font-black text-[#5d451f]">
           Add the dog you are training
         </CardTitle>
       </CardHeader>
       <CardContent>
         <form className="space-y-5" onSubmit={handleSubmit}>
           <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground" htmlFor="name">
+            <label className="text-sm font-bold text-[#6c593f]" htmlFor="name">
               Dog name
             </label>
             <Input
@@ -83,7 +83,7 @@ export function DogForm() {
           </div>
           <div className="grid gap-5 md:grid-cols-2">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground" htmlFor="breed">
+              <label className="text-sm font-bold text-[#6c593f]" htmlFor="breed">
                 Breed
               </label>
               <Input
@@ -97,7 +97,7 @@ export function DogForm() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground" htmlFor="ageMonths">
+              <label className="text-sm font-bold text-[#6c593f]" htmlFor="ageMonths">
                 Age in months
               </label>
               <Input
@@ -116,7 +116,7 @@ export function DogForm() {
             </div>
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground" htmlFor="notes">
+            <label className="text-sm font-bold text-[#6c593f]" htmlFor="notes">
               Training notes
             </label>
             <Textarea
