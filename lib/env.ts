@@ -11,7 +11,7 @@ const envSchema = z.object({
   NEXT_PUBLIC_APP_URL: z.string().url(),
   SESSION_MAX_DURATION_SECONDS: z.coerce.number().int().positive().default(180),
   GEMINI_LIVE_HINT_MODEL: z.string().default("gemini-3.1-flash-lite-preview"),
-  GEMINI_REVIEW_MODEL: z.string().default("gemini-3.1-pro-preview"),
+  GEMINI_REVIEW_MODEL: z.string().default("gemini-3.1-flash-lite-preview"),
   OVERSHOOT_LIVE_MODEL: z.string().default("Qwen/Qwen3.5-9B"),
   OVERSHOOT_MODEL: z
     .string()

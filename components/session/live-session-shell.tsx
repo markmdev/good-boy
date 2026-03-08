@@ -607,7 +607,7 @@ export function LiveSessionShell({
           "review",
           "event",
           "Run Gemini review",
-          "Sending the recorded session to Gemini 3.1 Pro and Nano Banana 2.",
+          "Sending the recorded session to Gemini 3.1 Flash Lite and Nano Banana 2.",
         );
 
         const response = await fetch(`/api/sessions/${sessionId}/review`, {
@@ -1654,7 +1654,7 @@ export function LiveSessionShell({
                   }
                 />
                 <StateSnapshotCard
-                  detail="Gemini 3.1 Pro writes the timestamps and coaching language."
+                  detail="Gemini 3.1 Flash Lite writes the timestamps and coaching language."
                   icon={<FileText className="size-5" strokeWidth={2.2} />}
                   label="Gemini review"
                   tone={
@@ -1868,7 +1868,7 @@ export function LiveSessionShell({
                   <p className="mt-2 text-sm leading-6 text-white/70">
                     {reviewState.status === "uploading"
                       ? "Sending the recorded session to the review route."
-                      : "Gemini 3.1 Pro is analyzing the video and Nano Banana 2 is generating cards."}
+                      : "Gemini 3.1 Flash Lite is analyzing the video and Nano Banana 2 is generating cards."}
                   </p>
                 </div>
               </div>
